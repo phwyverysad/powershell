@@ -171,6 +171,11 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .pick svg{width:11px;height:11px;opacity:0}
 .card.selected .pick{background:var(--accent);border-color:var(--accent)}
 .card.selected .pick svg{opacity:1}
+.card.installed-card{background:linear-gradient(180deg,#F1FBF5 0%,#FFFFFF 72%);border-color:#BFE5CC;box-shadow:0 0 0 1px rgba(46,160,90,.07),var(--shadow-sm)}
+.card.installed-card:hover{border-color:#A9DDBB}
+.card.installed-card:after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:#5FBF85}
+.card.installed-card .item-icon{background:#EAF7EF;border-color:#CDEBD8}
+.card.installed-card .installed{color:#1E8A50}
 .card.unavailable{opacity:.72}
 .unavail{position:absolute;right:10px;top:11px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:#FFF1F5;color:var(--muted);font-size:9px;font-weight:600;display:inline-flex;align-items:center;z-index:2}
 .apply{position:absolute;right:10px;top:11px;height:25px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:9.5px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:4px;transition:all .16s;z-index:2}
@@ -6939,7 +6944,7 @@ function cardHtml(x) {
     : meta.action
     ? `<button class="apply" data-apply="${esc(keyOf(x))}">${t('apply')}${ico('arrow', 11)}</button>`
     : `<button class="pick" data-pick="${esc(keyOf(x))}" aria-label="select">${ico('check', 11)}</button>`;
-  return `<article class="card${meta.action ? '' : ' selectable'}${un ? ' unavailable' : ''}${sel ? ' selected' : ''}" data-key="${esc(keyOf(x))}">
+  return `<article class="card${meta.action ? '' : ' selectable'}${un ? ' unavailable' : ''}${meta.installed ? ' installed-card' : ''}${sel ? ' selected' : ''}" data-key="${esc(keyOf(x))}">
     <div class="card-top">
       <div class="item-icon">${icon}</div>
       ${action}

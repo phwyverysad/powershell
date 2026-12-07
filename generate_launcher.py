@@ -694,17 +694,26 @@ discord_fn = r"""    function Send-DiscordInstalled {
                     if (Test-Path (Join-Path $r ($s + '\launcher.cmd'))) { $found += $s }
                 }
             }
-            $found = @($found | Select-Object -Unique)
+            $found = @($found | Select-Object -Unique | Sort-Object)
+            $key = ($found -join ',')
+            if ($script:lastDiscordInstalled -eq $key) { return }
+            $script:lastDiscordInstalled = $key
             $json = '[' + (($found | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']'
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))
             $wv.ExecuteScriptAsync("window.setInstalledDiscordBase64 && window.setInstalledDiscordBase64('$b64');") | Out-Null
         } catch {}
     }
 
+    $script:discordScanTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $script:discordScanTimer.Interval = [TimeSpan]::FromSeconds(4)
+    $script:discordScanTimer.Add_Tick({ Send-DiscordInstalled })
+    $script:discordScanTimer.Start()
+
 """
 ps1_content = ps1_content.replace("    $window.Content = $wv", "    $window.Content = $wv\n\n" + discord_fn, 1)
 import re as _re
 ps1_content = _re.sub(r'(\$wv\.ExecuteScriptAsync\("window\.setInstalledRegistryBase64[^\n]*\| Out-Null)', r'\1; Send-DiscordInstalled', ps1_content)
+ps1_content = ps1_content.replace("setInstalledRegistryBase64('$b64');\") | Out-Null; Send-DiscordInstalled", "setInstalledRegistryBase64('$b64');\") | Out-Null; $script:lastDiscordInstalled = $null; Send-DiscordInstalled")
 
 ps1_content = ps1_content.replace("# All-in-One Utility Launcher", "# Lumen - Windows Utility Launcher").replace("All-in-One Launcher", "Lumen - Windows Studio").replace("clean_utility_launcher_gui.html", "lumen.html")
 
