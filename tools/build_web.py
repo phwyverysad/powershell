@@ -12,7 +12,9 @@ icon_uri = 'data:image/png;base64,' + base64.b64encode(open(icon_path, 'rb').rea
 if '</script' in catalog.lower():
     catalog = catalog.replace('</script', '<\\/script')
 
-out = tpl.replace('/*__CATALOG__*/', catalog).replace('/*__DISCORD__*/', discord).replace('/*__CURSORS__*/', cursors).replace('/*__APP_ICON__*/', icon_uri)
+tailwind = open(os.path.join(root, 'src', 'tailwind.generated.css'), encoding='utf-8').read()
+out = tpl.replace('/*__TAILWIND__*/', tailwind)
+out = out.replace('/*__CATALOG__*/', catalog).replace('/*__DISCORD__*/', discord).replace('/*__CURSORS__*/', cursors).replace('/*__APP_ICON__*/', icon_uri)
 dest = os.path.join(root, 'index.html')
 open(dest, 'w', encoding='utf-8', newline='\n').write(out)
 print('built', dest, len(out.encode('utf-8')), 'bytes')

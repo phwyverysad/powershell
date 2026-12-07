@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>phwyverysad — Windows Studio</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<style>/*__TAILWIND__*/</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -57,10 +57,10 @@ button{cursor:pointer;background:none;border:0;padding:0}
 
 /* ── ambient layers ─────────────────────────────────────────── */
 #ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#FFF8FA}
-#ambient .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75}
-#ambient .orb.a{width:620px;height:620px;left:-180px;top:-240px;background:#FBE3EA}
-#ambient .orb.b{width:560px;height:560px;right:-160px;top:80px;background:#F9DCE4}
-#ambient .orb.c{width:520px;height:520px;left:38%;bottom:-320px;background:#FBE4EA}
+#ambient .orb{position:absolute;border-radius:50%;opacity:1}
+#ambient .orb.a{width:620px;height:620px;left:-180px;top:-240px;background:radial-gradient(closest-side,#FBE3EA 0%,rgba(251,227,234,.7) 45%,rgba(251,227,234,0) 76%)}
+#ambient .orb.b{width:560px;height:560px;right:-160px;top:80px;background:radial-gradient(closest-side,#F9DCE4 0%,rgba(249,220,228,.7) 45%,rgba(249,220,228,0) 76%)}
+#ambient .orb.c{width:520px;height:520px;left:38%;bottom:-320px;background:radial-gradient(closest-side,#FBE4EA 0%,rgba(251,228,234,.7) 45%,rgba(251,228,234,0) 76%)}
 #ambient .grid{position:absolute;inset:0;background-image:radial-gradient(rgba(122,60,78,.07) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 70%)}
 
 #shell{
@@ -76,7 +76,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 #titlebar{
   height:46px;flex:0 0 46px;display:flex;align-items:center;gap:12px;padding:0 12px 0 18px;
   border-bottom:1px solid var(--line);
-  background:#FFFFFF;backdrop-filter:blur(18px);
+  background:#FFFFFF;
   user-select:none;position:relative;z-index:5;cursor:move;
 }
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -221,7 +221,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .link-btn:hover{opacity:1}
 
 /* ── log modal ──────────────────────────────────────────────── */
-.log-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(122,60,78,.14);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.log-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(122,60,78,.26);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
 .log-overlay.open{opacity:1;visibility:visible}
 .log-sheet{width:min(780px,100%);max-height:calc(100vh - 70px);display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.8);border-radius:22px;background:var(--shell);box-shadow:var(--shadow-lg);padding:20px;transform:translateY(14px) scale(.985);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
 .log-overlay.open .log-sheet{transform:translateY(0) scale(1)}
@@ -279,7 +279,7 @@ button:disabled,.btn:disabled{cursor:var(--cur-not)}
 #appCursor{position:fixed;left:0;top:0;width:40px;height:40px;background-image:var(--cur-app);background-size:40px 40px;background-repeat:no-repeat;pointer-events:none;z-index:2147483647;transform:translate(-200px,-200px);will-change:transform;opacity:0}
 *{cursor:none!important}
 
-.confirm-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(122,60,78,.18);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.confirm-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(122,60,78,.30);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
 .confirm-overlay.open{opacity:1;visibility:visible}
 .confirm-sheet{width:min(420px,100%);border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow-lg);padding:20px;transform:translateY(12px) scale(.98);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .confirm-overlay.open .confirm-sheet{transform:translateY(0) scale(1)}
