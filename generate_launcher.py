@@ -726,4 +726,5 @@ with open(out_launcher, "w", encoding="utf-8") as f:
 with open(out_run, "w", encoding="utf-8") as f:
     f.write(ps1_content)
 
-print(f"launcher.ps1 ({os.path.getsize(out_launcher)} bytes) and run.ps1 generated successfully!")
+print(f"OUTPUT: {os.path.abspath(out_launcher)} ({os.path.getsize(out_launcher)} bytes)")
+print(f"OUTPUT: {os.path.abspath(os.path.join(os.path.dirname(out_launcher), 'run.ps1'))}")
