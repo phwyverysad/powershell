@@ -679,6 +679,33 @@ function Start-LauncherApp {{
 Start-LauncherApp
 '''
 
+discord_fn = r"""    function Send-DiscordInstalled {
+        try {
+            $slugs = @('phoenix','titan','hydra','valkyrie','atlas','griffin','orion','kraken','genesis','cerberus','helios','chronos')
+            $roots = @(
+                (Join-Path $env:USERPROFILE 'Downloads\71F7~1\Phoenix12'),
+                (Join-Path $env:USERPROFILE 'Downloads\Phoenix12'),
+                (Join-Path $env:LOCALAPPDATA 'Phoenix12')
+            )
+            $found = @()
+            foreach ($r in ($roots | Select-Object -Unique)) {
+                if (-not (Test-Path $r)) { continue }
+                foreach ($s in $slugs) {
+                    if (Test-Path (Join-Path $r ($s + '\launcher.cmd'))) { $found += $s }
+                }
+            }
+            $found = @($found | Select-Object -Unique)
+            $json = '[' + (($found | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']'
+            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))
+            $wv.ExecuteScriptAsync("window.setInstalledDiscordBase64 && window.setInstalledDiscordBase64('$b64');") | Out-Null
+        } catch {}
+    }
+
+"""
+ps1_content = ps1_content.replace("    $window.Content = $wv", "    $window.Content = $wv\n\n" + discord_fn, 1)
+import re as _re
+ps1_content = _re.sub(r'(\$wv\.ExecuteScriptAsync\("window\.setInstalledRegistryBase64[^\n]*\| Out-Null)', r'\1; Send-DiscordInstalled', ps1_content)
+
 ps1_content = ps1_content.replace("# All-in-One Utility Launcher", "# Lumen - Windows Utility Launcher").replace("All-in-One Launcher", "Lumen - Windows Studio").replace("clean_utility_launcher_gui.html", "lumen.html")
 
 out_launcher = os.path.join(os.path.dirname(os.path.abspath(__file__)), "launcher.ps1")

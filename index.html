@@ -7172,7 +7172,7 @@ function setInstalledRegistry(payload) {
           if (keyNames.some(k => String(k).toLowerCase().includes(p))) { matched = true; break; }
         }
       }
-      it.installed = it.noDetect ? false : matched;
+      it.installed = it.noDetect ? it.installed : matched;
     });
     renderGrid(); renderTray();
   } catch (e) { console.error(e); }
@@ -7184,6 +7184,19 @@ window.setInstalledRegistryBase64 = function (b64) {
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     setInstalledRegistry(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch (e) { console.error(e); }
+};
+window.setInstalledDiscordBase64 = function (b64) {
+  try {
+    const slugs = JSON.parse(atob(b64));
+    if (!Array.isArray(slugs)) return;
+    const set = new Set(slugs);
+    DISCORD_ITEMS.forEach(it => {
+      const slug = String(it.id || '').replace(/^discord-/, '');
+      it.installed = set.has(slug);
+    });
+    renderGrid();
+    renderTray();
   } catch (e) { console.error(e); }
 };
 window.setWindowState = function (isMax) {
