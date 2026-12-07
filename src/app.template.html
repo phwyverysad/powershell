@@ -352,6 +352,7 @@ button:disabled,.btn:disabled{cursor:var(--cur-not)}
           </div>
         </div>
         <div class="tray-actions">
+          <button id="btnBase" class="btn ghost" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span data-i18n="downloadBase">Download base files</span></button>
           <button id="btnInstall" class="btn primary" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="installBtn">Install selected</span></button>
           <button id="btnUninstall" class="btn ghost" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13"/></svg><span data-i18n="uninstallBtn">Uninstall</span></button>
         </div>
@@ -427,7 +428,7 @@ const STR = {
     tryAnother:'ลองคำอื่นหรือเปลี่ยนหมวด', heroTitle:'จัด.Windows ให้เป็นของคุณ',
     heroSub:'ติดตั้งแอป ปรับแต่งระบบ และดูแลเครื่องในที่เดียว', heroKicker:'WINDOWS, COMPOSED',
     installTitle:'ติดตั้ง', selectedCount:'รายการ', working:'กำลังทำงาน...', done:'เสร็จสิ้น', failed:'ไม่สำเร็จ',
-    cancel:'ยกเลิก', close:'ปิด', logHint:'คำสั่งจะสตรีมแบบเรียลไทม์', logReady:'พร้อมทำงาน', logDone:'เสร็จสิ้น', copyLog:'คัดลอก log', copied:'คัดลอกแล้ว',
+    cancel:'ยกเลิก', close:'ปิด', logHint:'คำสั่งจะสตรีมแบบเรียลไทม์', logReady:'พร้อมทำงาน', logDone:'เสร็จสิ้น', copyLog:'คัดลอก log', copied:'คัดลอกแล้ว', downloadBase:'ดาวน์โหลดไฟล์ฐาน',
     preview:'โหมดตัวอย่าง', desktop:'เดสก์ท็อป', confirmUninstall:'ยืนยันถอนการติดตั้งรายการที่เลือก?', confirmTitle:'ยืนยันการถอนการติดตั้ง', confirmBody:'รายการที่เลือกจะถูกถอนการติดตั้งออกจากเครื่อง',
     previewNote:'โหมดตัวอย่าง — ไม่มีการเปลี่ยนแปลงเครื่องจริง', cleared:'ล้างรายการแล้ว', applyRun:'กำลังเรียกใช้',
     noCmd:'รายการนี้ไม่มีคำสั่งให้รัน', added:'เพิ่มลงรายการแล้ว', removed:'นำออกจากรายการแล้ว', synced:'ซิงก์สถานะแล้ว', unavailable:'ไม่พร้อมใช้งาน'
@@ -441,7 +442,7 @@ const STR = {
     tryAnother:'Try another search or category.', heroTitle:'Make Windows yours.',
     heroSub:'Install apps, refine the system, and keep everything in one quiet place.', heroKicker:'WINDOWS, COMPOSED',
     installTitle:'Install', selectedCount:'items', working:'Working...', done:'Done', failed:'Failed',
-    cancel:'Cancel', close:'Close', logHint:'Commands stream in real time.', logReady:'Ready', logDone:'Done', copyLog:'Copy log', copied:'Copied',
+    cancel:'Cancel', close:'Close', logHint:'Commands stream in real time.', logReady:'Ready', logDone:'Done', copyLog:'Copy log', copied:'Copied', downloadBase:'Download base files',
     preview:'Preview mode', desktop:'Desktop', confirmUninstall:'Uninstall the selected items?', confirmTitle:'Confirm uninstall', confirmBody:'The selected items will be removed from this PC.',
     previewNote:'Preview mode — no changes are made to this machine', cleared:'Selection cleared', applyRun:'Running',
     noCmd:'This item has no command to run', added:'Added to selection', removed:'Removed from selection', synced:'State synced', unavailable:'Unavailable'
@@ -658,6 +659,8 @@ function renderAll() {
   renderGrid();
   renderTray();
   applyI18n();
+  const baseBtn = $('#btnBase');
+  if (baseBtn) baseBtn.style.display = activeMain === 'discord' ? '' : 'none';
 }
 
 /* ── selection / actions ────────────────────────────────────── */
@@ -916,6 +919,13 @@ $('#btnLang').addEventListener('click', () => { lang = lang === 'th' ? 'en' : 't
 $('#btnGithub').addEventListener('click', () => post({ type: 'open_url', url: 'https://github.com/phwyverysad' }));
 $('#btnInstall').addEventListener('click', () => installSelected('install'));
 $('#btnUninstall').addEventListener('click', () => installSelected('uninstall'));
+$('#btnBase').addEventListener('click', () => {
+  if (running) return;
+  currentMode = 'run';
+  openLog(t('downloadBase'), 'Discord Phoenix');
+  if (hasBridge) bridge.postMessage({ type: 'run', appName: t('downloadBase'), cmd: dpBaseCmd() });
+  else simulate(1, 'run');
+});
 $('#confirmOk').addEventListener('click', () => finishConfirm(true));
 $('#confirmCancel').addEventListener('click', () => finishConfirm(false));
 $('#confirmOverlay').addEventListener('click', (e) => { if (e.target === e.currentTarget) finishConfirm(false); });

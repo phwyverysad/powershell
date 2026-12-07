@@ -23,6 +23,9 @@ lines.append("const DP_INSTALLER = 'https://raw.githubusercontent.com/phwyverysa
 lines.append("function dpCmd(verb, slug) {")
 lines.append("  return \"$ProgressPreference='SilentlyContinue'; $local=Join-Path $env:LOCALAPPDATA 'phwyverysad\\\\discord-phoenix\\\\install.ps1'; $f=Join-Path $env:TEMP 'discord-phoenix-install.ps1'; if (Test-Path $local) { $f=$local } else { Invoke-WebRequest '\" + DP_INSTALLER + \"' -OutFile $f -UseBasicParsing }; powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -\" + verb + \" \" + slug + \" -NoGui\";")
 lines.append("}")
+lines.append("function dpBaseCmd() {")
+lines.append("  return \"$ProgressPreference='SilentlyContinue'; $local=Join-Path $env:LOCALAPPDATA 'phwyverysad\\\\discord-phoenix\\\\install.ps1'; $f=Join-Path $env:TEMP 'discord-phoenix-install.ps1'; if (Test-Path $local) { $f=$local } else { Invoke-WebRequest '\" + DP_INSTALLER + \"' -OutFile $f -UseBasicParsing }; powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -PrepareBase -NoGui\";")
+lines.append("}")
 lines.append("const DISCORD_ITEMS = [")
 for slug, name, th, en in variants:
     p = os.path.join(icons_dir, slug + '.png')
