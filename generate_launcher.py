@@ -558,8 +558,10 @@ function Start-LauncherApp {{
 
                                 if ($mode -eq "uninstall") {{
                                     $uninstCmd = if ($item.uninstallCmd) {{ $item.uninstallCmd }} elseif ($pkgId) {{ "winget uninstall -e --id $pkgId" }} else {{ "winget uninstall `"$appName`"" }}
-                                    $cmdList += "Write-Host ('> [' + $stepNum + '/' + $total + '] Uninstalling: ' + '$appName') -ForegroundColor Yellow"
-                                    $cmdList += "Write-Host ('Command: ' + '$uninstCmd') -ForegroundColor DarkGray"
+                                    $bLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('> [' + $stepNum + '/' + $total + '] Uninstalling: ' + $appName))
+                                    $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bLabel'))) -ForegroundColor Yellow"
+                                    $bCmd = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('Command: ' + $uninstCmd))
+                                    $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bCmd'))) -ForegroundColor DarkGray"
                                     $cmdList += $uninstCmd
                                     $cmdList += "if (`$LASTEXITCODE -eq 0 -or `$LASTEXITCODE -eq 2316632107 -or `$LASTEXITCODE -eq -1978335189) {{ Write-Host '[OK] Done' -ForegroundColor Green; `$global:LASTEXITCODE = 0 }}"
                                 }} else {{
@@ -567,8 +569,10 @@ function Start-LauncherApp {{
                                     if ($installCmd -match "^winget\\s+install" -and $installCmd -notmatch "--accept-source-agreements") {{
                                         $installCmd = "$installCmd --accept-source-agreements --accept-package-agreements"
                                     }}
-                                    $cmdList += "Write-Host ('> [' + $stepNum + '/' + $total + '] Installing: ' + '$appName') -ForegroundColor Cyan"
-                                    $cmdList += "Write-Host ('Command: ' + '$installCmd') -ForegroundColor DarkGray"
+                                    $bLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('> [' + $stepNum + '/' + $total + '] Installing: ' + $appName))
+                                    $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bLabel'))) -ForegroundColor Cyan"
+                                    $bCmd = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('Command: ' + $installCmd))
+                                    $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bCmd'))) -ForegroundColor DarkGray"
                                     $cmdList += $installCmd
                                     $cmdList += "if (`$LASTEXITCODE -eq 0 -or `$LASTEXITCODE -eq 2316632107 -or `$LASTEXITCODE -eq -1978335189) {{ Write-Host '[OK] Installed / Already up to date' -ForegroundColor Green; `$global:LASTEXITCODE = 0 }}"
                                 }}
