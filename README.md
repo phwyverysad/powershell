@@ -28,6 +28,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\launcher.ps1
 - **ธีมขาว-ชมพูอ่อน** — พื้นผิวสีขาวสะอาด เส้นขอบและไฮไลต์ชมพูอ่อน พร้อมเลเยอร์การ์ดที่ชัดเจน
 - **Discord 12 variants** — ติดตั้ง/ถอนการติดตั้งแยกกันได้ทีละตัว:
   Phoenix, Titan, Hydra, Valkyrie, Atlas, Griffin, Orion, Kraken, Genesis, Cerberus, Helios, Chronos
+- **Base gating** — ตอนเปิดแอพ ถ้ายังไม่มีไฟล์ฐาน Discord Phoenix จะแสดงป๊อปอัปให้ดาวน์โหลดก่อน (aria2c) และล็อกการ์ด Discord ทั้ง 12 ตัวจนกว่าฐานจะพร้อม
 - **Windows catalog** — แอปติดตั้งผ่าน winget, Windows apps, Defender, Tweaks, Network
 - **ค้นหา + เลือกหลายรายการ + Live log** — สตรีม log แบบเรียลไทม์ ไม่ทำให้ UI ค้าง
 - **TH / EN** — สลับภาษาได้จากปุ่มมุมขวาบน
