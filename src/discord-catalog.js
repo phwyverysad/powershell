@@ -1,6 +1,6 @@
 const DP_INSTALLER = 'https://raw.githubusercontent.com/phwyverysad/discord-phoenix/main/install.ps1';
 function dpCmd(verb, slug) {
-  return "$ProgressPreference='SilentlyContinue'; $f=Join-Path $env:TEMP 'discord-phoenix-install.ps1'; Invoke-WebRequest '" + DP_INSTALLER + "' -OutFile $f -UseBasicParsing; powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -" + verb + " " + slug + " -NoGui";
+  return "$ProgressPreference='SilentlyContinue'; $local=Join-Path $env:LOCALAPPDATA 'phwyverysad\\discord-phoenix\\install.ps1'; $f=Join-Path $env:TEMP 'discord-phoenix-install.ps1'; if (Test-Path $local) { $f=$local } else { Invoke-WebRequest '" + DP_INSTALLER + "' -OutFile $f -UseBasicParsing }; powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -" + verb + " " + slug + " -NoGui";
 }
 const DISCORD_ITEMS = [
   {

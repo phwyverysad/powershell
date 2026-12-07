@@ -376,7 +376,7 @@ button:disabled,.btn:disabled{cursor:var(--cur-not)}
     <div class="log-progress"><span id="logBar"></span></div>
     <div class="log-meta"><span id="logPercent">0%</span><span id="logStatus">Working...</span></div>
     <div class="log-box"><pre id="logText"></pre></div>
-    <div class="log-foot"><span id="logHint" data-i18n="logHint">Commands stream in real time.</span><button id="logDone" class="btn primary">Cancel</button></div>
+    <div class="log-foot"><span id="logHint" data-i18n="logHint">Commands stream in real time.</span><div style="display:flex;gap:8px;align-items:center"><button id="logCopy" class="btn ghost" data-i18n="copyLog">Copy log</button><button id="logDone" class="btn primary">Cancel</button></div></div>
   </div>
 </div>
 
@@ -427,7 +427,7 @@ const STR = {
     tryAnother:'ลองคำอื่นหรือเปลี่ยนหมวด', heroTitle:'จัด.Windows ให้เป็นของคุณ',
     heroSub:'ติดตั้งแอป ปรับแต่งระบบ และดูแลเครื่องในที่เดียว', heroKicker:'WINDOWS, COMPOSED',
     installTitle:'ติดตั้ง', selectedCount:'รายการ', working:'กำลังทำงาน...', done:'เสร็จสิ้น', failed:'ไม่สำเร็จ',
-    cancel:'ยกเลิก', close:'ปิด', logHint:'คำสั่งจะสตรีมแบบเรียลไทม์', logReady:'พร้อมทำงาน', logDone:'เสร็จสิ้น',
+    cancel:'ยกเลิก', close:'ปิด', logHint:'คำสั่งจะสตรีมแบบเรียลไทม์', logReady:'พร้อมทำงาน', logDone:'เสร็จสิ้น', copyLog:'คัดลอก log', copied:'คัดลอกแล้ว',
     preview:'โหมดตัวอย่าง', desktop:'เดสก์ท็อป', confirmUninstall:'ยืนยันถอนการติดตั้งรายการที่เลือก?', confirmTitle:'ยืนยันการถอนการติดตั้ง', confirmBody:'รายการที่เลือกจะถูกถอนการติดตั้งออกจากเครื่อง',
     previewNote:'โหมดตัวอย่าง — ไม่มีการเปลี่ยนแปลงเครื่องจริง', cleared:'ล้างรายการแล้ว', applyRun:'กำลังเรียกใช้',
     noCmd:'รายการนี้ไม่มีคำสั่งให้รัน', added:'เพิ่มลงรายการแล้ว', removed:'นำออกจากรายการแล้ว', synced:'ซิงก์สถานะแล้ว', unavailable:'ไม่พร้อมใช้งาน'
@@ -441,7 +441,7 @@ const STR = {
     tryAnother:'Try another search or category.', heroTitle:'Make Windows yours.',
     heroSub:'Install apps, refine the system, and keep everything in one quiet place.', heroKicker:'WINDOWS, COMPOSED',
     installTitle:'Install', selectedCount:'items', working:'Working...', done:'Done', failed:'Failed',
-    cancel:'Cancel', close:'Close', logHint:'Commands stream in real time.', logReady:'Ready', logDone:'Done',
+    cancel:'Cancel', close:'Close', logHint:'Commands stream in real time.', logReady:'Ready', logDone:'Done', copyLog:'Copy log', copied:'Copied',
     preview:'Preview mode', desktop:'Desktop', confirmUninstall:'Uninstall the selected items?', confirmTitle:'Confirm uninstall', confirmBody:'The selected items will be removed from this PC.',
     previewNote:'Preview mode — no changes are made to this machine', cleared:'Selection cleared', applyRun:'Running',
     noCmd:'This item has no command to run', added:'Added to selection', removed:'Removed from selection', synced:'State synced', unavailable:'Unavailable'
@@ -935,6 +935,22 @@ $('#logDone').addEventListener('click', () => {
   if (running) { running = false; post({ type: 'cancel' }); }
   $('#logOverlay').classList.remove('open');
   $('#logOverlay').setAttribute('aria-hidden', 'true');
+});
+$('#logCopy').addEventListener('click', async () => {
+  const text = logLines.map(l => l.line).join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+  }
+  const b = $('#logCopy');
+  b.textContent = ok ? t('copied') : t('copyLog');
+  if (ok) setTimeout(() => { b.textContent = t('copyLog'); }, 1400);
 });
 $('#searchInput').addEventListener('input', (e) => { query = e.target.value.trim(); renderAll(); });
 document.addEventListener('keydown', (e) => {
