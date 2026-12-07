@@ -751,11 +751,20 @@ async function installSelected(mode) {
     const ok = await askConfirm(names);
     if (!ok) return;
   }
-  const items = [...selected].map(k => payloadOf(selectedItems.get(k)));
+  const selPairs = [...selected].map(k => selectedItems.get(k)).filter(Boolean);
+  const items = selPairs.map(payloadOf);
+  const allDiscord = selPairs.length > 0 && selPairs.every(x => x.mainId === 'discord');
   currentMode = mode;
   openLog(mode === 'install' ? (lang === 'th' ? `กำลังติดตั้ง ${items.length} รายการ` : `Installing ${items.length} items`) : (lang === 'th' ? `กำลังถอนการติดตั้ง ${items.length} รายการ` : `Uninstalling ${items.length} items`), items.map(i => i.name).join(', '));
   if (hasBridge) {
-    bridge.postMessage({ type: 'batch_run', mode, items });
+    if (allDiscord && typeof dpBatchCmd === 'function') {
+      const slugs = selPairs.map(x => String(x.item.id || '').replace(/^discord-/, '')).filter(Boolean);
+      const verb = mode === 'install' ? 'Install' : 'Uninstall';
+      const label = (mode === 'install' ? 'Install Discord' : 'Uninstall Discord') + ' (' + slugs.length + ')';
+      bridge.postMessage({ type: 'run', appName: label, cmd: dpBatchCmd(verb, slugs) });
+    } else {
+      bridge.postMessage({ type: 'batch_run', mode, items });
+    }
   } else {
     simulate(items.length, mode);
   }
