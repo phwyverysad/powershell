@@ -171,6 +171,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .pick svg{width:11px;height:11px;opacity:0}
 .card.selected .pick{background:var(--accent);border-color:var(--accent)}
 .card.selected .pick svg{opacity:1}
+.card.unavailable{opacity:.72}
+.unavail{position:absolute;right:10px;top:11px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:#FFF1F5;color:var(--muted);font-size:9px;font-weight:600;display:inline-flex;align-items:center;z-index:2}
 .apply{position:absolute;right:10px;top:11px;height:25px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:9.5px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:4px;transition:all .16s;z-index:2}
 .apply:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .apply svg{width:11px;height:11px}
@@ -394,7 +396,7 @@ const STR = {
     cancel:'ยกเลิก', close:'ปิด', logHint:'คำสั่งจะสตรีมแบบเรียลไทม์', logReady:'พร้อมทำงาน', logDone:'เสร็จสิ้น',
     preview:'โหมดตัวอย่าง', desktop:'เดสก์ท็อป', confirmUninstall:'ยืนยันถอนการติดตั้งรายการที่เลือก?',
     previewNote:'โหมดตัวอย่าง — ไม่มีการเปลี่ยนแปลงเครื่องจริง', cleared:'ล้างรายการแล้ว', applyRun:'กำลังเรียกใช้',
-    noCmd:'รายการนี้ไม่มีคำสั่งให้รัน', added:'เพิ่มลงรายการแล้ว', removed:'นำออกจากรายการแล้ว', synced:'ซิงก์สถานะแล้ว'
+    noCmd:'รายการนี้ไม่มีคำสั่งให้รัน', added:'เพิ่มลงรายการแล้ว', removed:'นำออกจากรายการแล้ว', synced:'ซิงก์สถานะแล้ว', unavailable:'ไม่พร้อมใช้งาน'
   },
   en: {
     workspace:'Workspace', system:'System', library:'Library', collections:'Collections', packages:'Packages', chosen:'Selected',
@@ -408,7 +410,7 @@ const STR = {
     cancel:'Cancel', close:'Close', logHint:'Commands stream in real time.', logReady:'Ready', logDone:'Done',
     preview:'Preview mode', desktop:'Desktop', confirmUninstall:'Uninstall the selected items?',
     previewNote:'Preview mode — no changes are made to this machine', cleared:'Selection cleared', applyRun:'Running',
-    noCmd:'This item has no command to run', added:'Added to selection', removed:'Removed from selection', synced:'State synced'
+    noCmd:'This item has no command to run', added:'Added to selection', removed:'Removed from selection', synced:'State synced', unavailable:'Unavailable'
   }
 };
 const MAIN_ICON = { discord:'discord', install:'download', winapps:'package', defender:'shield', tweaks:'sliders', network:'globe' };
@@ -525,10 +527,13 @@ function cardHtml(x) {
   const badge = meta.installed
     ? `<span class="installed">${ico('check', 12)}${t('installed')}</span>`
     : '';
-  const action = meta.action
+  const un = !!it.unavailable;
+  const action = un
+    ? `<span class="unavail">${t('unavailable')}</span>`
+    : meta.action
     ? `<button class="apply" data-apply="${esc(keyOf(x))}">${t('apply')}${ico('arrow', 11)}</button>`
     : `<button class="pick" data-pick="${esc(keyOf(x))}" aria-label="select">${ico('check', 11)}</button>`;
-  return `<article class="card${meta.action ? '' : ' selectable'}${sel ? ' selected' : ''}" data-key="${esc(keyOf(x))}">
+  return `<article class="card${meta.action ? '' : ' selectable'}${un ? ' unavailable' : ''}${sel ? ' selected' : ''}" data-key="${esc(keyOf(x))}">
     <div class="card-top">
       <div class="item-icon">${icon}</div>
       ${action}
@@ -542,8 +547,9 @@ function renderGrid() {
   const grid = $('#grid');
   let list;
   if (query) {
-    const q = query.toLowerCase();
-    list = FLAT.filter(x => (itemName(x.item) + ' ' + descOf(x.item)).toLowerCase().includes(q));
+    const norm = (v) => String(v || '').toLowerCase().replace(/[\s\-_]+/g, '');
+    const q = norm(query);
+    list = FLAT.filter(x => norm([itemName(x.item), descOf(x.item), x.item.wingetId || '', x.item.id || '', (x.item.wingetIds || []).join(' ')].join(' ')).includes(q));
   } else {
     list = itemIn(activeMain, activeSub);
   }
@@ -563,6 +569,7 @@ function bindCards() {
     const key = card.dataset.key;
     const x = ALL_KEYS.get(key);
     if (!x) return;
+    if (x.item.unavailable) return;
     if (INSTALL_MAINS.has(x.mainId)) {
       card.addEventListener('click', (e) => {
         if (e.target.closest('[data-pick]')) return;
