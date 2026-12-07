@@ -693,6 +693,8 @@ discord_fn = r"""    function Send-DiscordInstalled {
                 }
             }
             $found = @($found | Select-Object -Unique | Sort-Object)
+            $baseReady = (Test-Path (Join-Path $env:LOCALAPPDATA 'DiscordPhoenix\app\Discord.exe')) -and (Test-Path (Join-Path $env:LOCALAPPDATA 'Sunbird\sunbird.exe'))
+            $wv.ExecuteScriptAsync("window.setDiscordBaseReady && window.setDiscordBaseReady(" + $baseReady.ToString().ToLower() + ");") | Out-Null
             $key = ($found -join ',')
             if ($script:lastDiscordInstalled -eq $key) { return }
             $script:lastDiscordInstalled = $key
