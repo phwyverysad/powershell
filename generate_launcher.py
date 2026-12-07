@@ -715,7 +715,7 @@ import re as _re
 ps1_content = _re.sub(r'(\$wv\.ExecuteScriptAsync\("window\.setInstalledRegistryBase64[^\n]*\| Out-Null)', r'\1; Send-DiscordInstalled', ps1_content)
 ps1_content = ps1_content.replace("setInstalledRegistryBase64('$b64');\") | Out-Null; Send-DiscordInstalled", "setInstalledRegistryBase64('$b64');\") | Out-Null; $script:lastDiscordInstalled = $null; Send-DiscordInstalled")
 
-ps1_content = ps1_content.replace("# All-in-One Utility Launcher", "# Lumen - Windows Utility Launcher").replace("All-in-One Launcher", "Lumen - Windows Studio").replace("clean_utility_launcher_gui.html", "lumen.html")
+ps1_content = ps1_content.replace("# All-in-One Utility Launcher", "# phwyverysad - Windows Utility Launcher").replace("All-in-One Launcher", "phwyverysad - Windows Studio").replace("clean_utility_launcher_gui.html", "lumen.html")
 
 out_launcher = os.path.join(os.path.dirname(os.path.abspath(__file__)), "launcher.ps1")
 out_run = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run.ps1")
