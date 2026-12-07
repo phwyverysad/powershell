@@ -2,7 +2,7 @@ import os
 import gzip
 import base64
 
-html_file = r"C:\Users\Administrator\.gemini\antigravity\scratch\powershell\clean_utility_launcher_gui.html"
+html_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
 with open(html_file, "r", encoding="utf-8") as f:
     html_text = f.read()
 
@@ -61,6 +61,12 @@ namespace WinUtil {{
 
         [DllImport("user32.dll")]
         public static extern bool GetCursorPos(out POINT lpPoint);
+
+        [DllImport("user32.dll")]
+        public static extern bool SetCursorPos(int X, int Y);
+
+        [DllImport("dwmapi.dll")]
+        public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
     }}
 
     public static class AppScanner {{
@@ -308,8 +314,8 @@ function Start-LauncherApp {{
     $window = New-Object System.Windows.Window
     $window.Title = "All-in-One Launcher"
     $workArea = [System.Windows.SystemParameters]::WorkArea
-    $idealWidth = 1460
-    $idealHeight = 880
+    $idealWidth = 1200
+    $idealHeight = 800
     $window.Width = [Math]::Min($idealWidth, [Math]::Max(1100, $workArea.Width - 40))
     $window.Height = [Math]::Min($idealHeight, [Math]::Max(700, $workArea.Height - 40))
     $window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterScreen
@@ -317,7 +323,7 @@ function Start-LauncherApp {{
     $window.AllowsTransparency = $false
     $window.Background = [System.Windows.Media.Brushes]::White
     $window.WindowStartupLocation = "CenterScreen"
-    $window.ResizeMode = "NoResize"
+    $window.ResizeMode = "CanResize"
     $window.Topmost = $false
 
     try {{
@@ -341,22 +347,12 @@ function Start-LauncherApp {{
     $script:normalHeight = $window.Height
     $script:logTimer = $null
 
-    function script:Update-WindowRegion([bool]$maximized) {{
+    function script:Apply-WindowShape([bool]$maximized) {{
         try {{
             $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($window)).Handle
             if ($hwnd -ne [System.IntPtr]::Zero) {{
-                if ($maximized) {{
-                    [WinUtil.LauncherWinUtil]::SetWindowRgn($hwnd, [System.IntPtr]::Zero, $true) | Out-Null
-                }} else {{
-                    $rect = New-Object WinUtil.LauncherWinUtil+RECT
-                    [WinUtil.LauncherWinUtil]::GetClientRect($hwnd, [ref]$rect)
-                    $w = $rect.Right - $rect.Left
-                    $h = $rect.Bottom - $rect.Top
-                    if ($w -gt 50 -and $h -gt 50) {{
-                        $rgn = [WinUtil.LauncherWinUtil]::CreateRoundRectRgn(0, 0, $w + 1, $h + 1, 22, 22)
-                        [WinUtil.LauncherWinUtil]::SetWindowRgn($hwnd, $rgn, $true) | Out-Null
-                    }}
-                }}
+                $pref = 2
+                [WinUtil.LauncherWinUtil]::DwmSetWindowAttribute($hwnd, 33, [ref]$pref, 4) | Out-Null
             }}
         }} catch {{}}
     }}
@@ -367,7 +363,27 @@ function Start-LauncherApp {{
             $script:normalTop = $window.Top
             $script:normalWidth = $window.ActualWidth
             $script:normalHeight = $window.ActualHeight
-            script:Update-WindowRegion $false
+            script:Apply-WindowShape $false
+            try {{
+                $hwnd0 = (New-Object System.Windows.Interop.WindowInteropHelper($window)).Handle
+                $src0 = [System.Windows.Interop.HwndSource]::FromHwnd($hwnd0)
+                if ($src0) {{
+                    $src0.AddHook({{
+                        param($hh,$mm,$ww,$ll,[ref]$handled)
+                        if ($mm -eq 0x84) {{
+                            $lp = $ll.ToInt64()
+                            $sx = [int]([int16]($lp -band 0xFFFF))
+                            $sy = [int]([int16](($lp -shr 16) -band 0xFFFF))
+                            $pt = $window.PointFromScreen((New-Object System.Windows.Point($sx,$sy)))
+                            if ($pt.Y -ge 0 -and $pt.Y -le 46 -and $pt.X -ge 0 -and $pt.X -le ($window.ActualWidth - 230)) {{
+                                $handled.Value = $true
+                                return [IntPtr]2
+                            }}
+                        }}
+                        return [IntPtr]::Zero
+                    }})
+                }}
+            }} catch {{}}
             $window.Activate()
             [void]$wv.EnsureCoreWebView2Async()
         }} catch {{}}
@@ -382,14 +398,22 @@ function Start-LauncherApp {{
 
     $window.Add_StateChanged({{
         if ($window.WindowState -eq "Normal" -and -not $script:isMaximized) {{
-            script:Update-WindowRegion $false
+            script:Apply-WindowShape $false
         }}
     }})
 
     $wv.Add_CoreWebView2InitializationCompleted({{
         param($s, $e)
         if ($e.IsSuccess) {{
-            try {{ $wv.CoreWebView2.Settings.AreDefaultContextMenusEnabled = $false }} catch {{}}
+            try {{
+                $wv.CoreWebView2.Settings.AreDefaultContextMenusEnabled = $false
+                $wv.CoreWebView2.Settings.AreDevToolsEnabled = $false
+                $wv.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = $false
+                $wv.CoreWebView2.Settings.IsZoomControlEnabled = $false
+                $wv.CoreWebView2.Settings.IsPasswordAutosaveEnabled = $false
+                $wv.CoreWebView2.Settings.IsGeneralAutofillEnabled = $false
+                $wv.CoreWebView2.Settings.IsStatusBarEnabled = $false
+            }} catch {{}}
             $wv.CoreWebView2.add_NavigationCompleted({{
                 param($s3, $e3)
                 try {{
@@ -413,17 +437,45 @@ function Start-LauncherApp {{
                                         $script:isMaximized = $false
                                         $window.Width = $script:normalWidth
                                         $window.Height = $script:normalHeight
-                                        $pt = New-Object WinUtil.LauncherWinUtil+POINT
+                                        $pt = New-Object WinUtil.POINT
                                         [WinUtil.LauncherWinUtil]::GetCursorPos([ref]$pt)
                                         $window.Left = [Math]::Max(0, [int]($pt.X - ($script:normalWidth / 2)))
                                         $window.Top = [Math]::Max(0, [int]($pt.Y - 20))
-                                        script:Update-WindowRegion $false
+                                        script:Apply-WindowShape $false
                                         $wv.ExecuteScriptAsync("window.setWindowState && window.setWindowState(false);") | Out-Null
                                     }}
                                     [WinUtil.LauncherWinUtil]::ReleaseCapture()
                                     [WinUtil.LauncherWinUtil]::SendMessage($hwnd, 0xA1, 2, 0)
                                 }} catch {{}}
                             }})
+                        }}
+                        "drag_start" {{
+                            $pt = New-Object WinUtil.POINT
+                            [WinUtil.LauncherWinUtil]::GetCursorPos([ref]$pt) | Out-Null
+                            $script:dragStartX = [double]$pt.X
+                            $script:dragStartY = [double]$pt.Y
+                            $script:dragStartLeft = $window.Left
+                            $script:dragStartTop = $window.Top
+                            try {{
+                                $dpi = [System.Windows.Media.VisualTreeHelper]::GetDpi($window)
+                                $script:dragScaleX = [double]$dpi.DpiScaleX
+                                $script:dragScaleY = [double]$dpi.DpiScaleY
+                            }} catch {{ $script:dragScaleX = 1.0; $script:dragScaleY = 1.0 }}
+                        }}
+                        "drag_move" {{
+                            if ($null -ne $script:dragStartLeft) {{
+                                $pt = New-Object WinUtil.POINT
+                                [WinUtil.LauncherWinUtil]::GetCursorPos([ref]$pt) | Out-Null
+                                $newLeft = $script:dragStartLeft + (([double]$pt.X - $script:dragStartX) / $script:dragScaleX)
+                                $newTop = $script:dragStartTop + (([double]$pt.Y - $script:dragStartY) / $script:dragScaleY)
+                                $window.Dispatcher.Invoke([Action]{{
+                                    $window.Left = $newLeft
+                                    $window.Top = $newTop
+                                }})
+                            }}
+                        }}
+                        "drag_end" {{
+                            $script:dragStartLeft = $null
                         }}
                         "minimize" {{
                             $window.Dispatcher.Invoke([Action]{{
@@ -439,7 +491,7 @@ function Start-LauncherApp {{
                                     $window.Top = $script:normalTop
                                     $window.Width = $script:normalWidth
                                     $window.Height = $script:normalHeight
-                                    script:Update-WindowRegion $false
+                                    script:Apply-WindowShape $false
                                     $wv.ExecuteScriptAsync("window.setWindowState && window.setWindowState(false);") | Out-Null
                                 }} else {{
                                     $script:normalLeft = $window.Left
@@ -447,7 +499,7 @@ function Start-LauncherApp {{
                                     $script:normalWidth = $window.ActualWidth
                                     $script:normalHeight = $window.ActualHeight
                                     $script:isMaximized = $true
-                                    script:Update-WindowRegion $true
+                                    script:Apply-WindowShape $true
                                     $work = [System.Windows.SystemParameters]::WorkArea
                                     $window.Left = $work.Left
                                     $window.Top = $work.Top
@@ -608,8 +660,10 @@ function Start-LauncherApp {{
 Start-LauncherApp
 '''
 
-out_launcher = r"C:\Users\Administrator\.gemini\antigravity\scratch\powershell\launcher.ps1"
-out_run = r"C:\Users\Administrator\.gemini\antigravity\scratch\powershell\run.ps1"
+ps1_content = ps1_content.replace("# All-in-One Utility Launcher", "# Lumen - Windows Utility Launcher").replace("All-in-One Launcher", "Lumen - Windows Studio").replace("clean_utility_launcher_gui.html", "lumen.html")
+
+out_launcher = os.path.join(os.path.dirname(os.path.abspath(__file__)), "launcher.ps1")
+out_run = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run.ps1")
 
 with open(out_launcher, "w", encoding="utf-8") as f:
     f.write(ps1_content)
