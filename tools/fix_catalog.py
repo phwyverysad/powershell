@@ -80,9 +80,9 @@ def generic_uninstall(display_pattern):
         f"'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*') | "
         f"ForEach-Object {{ Get-ItemProperty $_ -ErrorAction SilentlyContinue }} | "
         f"Where-Object {{ $_.DisplayName -like '*{display_pattern}*' }} | Select-Object -First 1; "
-        f"if($u){{ if($u.QuietUninstallString){{ cmd /c $u.QuietUninstallString }} "
-        f"elseif($u.UninstallString -match 'msiexec'){{ Start-Process msiexec -ArgumentList '/x',$u.PSChildName,'/qn' -Wait }} "
-        f"else {{ Start-Process cmd -ArgumentList '/c',($u.UninstallString + ' /S') -Wait }} }} "
+        f"if($u){{ if($u.QuietUninstallString){{ Start-Process cmd -ArgumentList '/c',$u.QuietUninstallString -Verb RunAs -Wait }} "
+        f"elseif($u.UninstallString -match 'msiexec'){{ Start-Process msiexec -ArgumentList '/x',$u.PSChildName,'/qn','/norestart' -Verb RunAs -Wait }} "
+        f"else {{ Start-Process cmd -ArgumentList '/c',($u.UninstallString + ' /S') -Verb RunAs -Wait }} }} "
         f"else {{ Write-Host 'Not installed' -ForegroundColor Yellow }}"
     )
 
@@ -99,8 +99,8 @@ CORR = {
     "external-app-unigetui": {"wingetId": "Devolutions.UniGetUI"},
     # install catalog - missing install methods
     "external-app-autohotkey-v1": {
-        "installCmd": "Invoke-WebRequest 'https://www.autohotkey.com/download/ahk-install.exe' -OutFile (Join-Path $env:TEMP 'ahk-v1-install.exe') -UseBasicParsing; Start-Process (Join-Path $env:TEMP 'ahk-v1-install.exe') -ArgumentList '/S' -Wait",
-        "uninstallCmd": generic_uninstall("AutoHotkey"),
+        "installCmd": "Invoke-WebRequest 'https://www.autohotkey.com/download/ahk-install.exe' -OutFile (Join-Path $env:TEMP 'ahk-v1-install.exe') -UseBasicParsing; Start-Process (Join-Path $env:TEMP 'ahk-v1-install.exe') -ArgumentList '/S' -Verb RunAs -Wait",
+        "uninstallCmd": "if(Test-Path 'C:\Program Files\AutoHotkey\AutoHotkey.exe'){ Start-Process 'C:\Program Files\AutoHotkey\AutoHotkey.exe' -ArgumentList '\"C:\Program Files\AutoHotkey\Installer.ahk\"','/Uninstall' -Verb RunAs -Wait } else { Write-Host 'AutoHotkey is not installed' -ForegroundColor Yellow }",
     },
     "external-app-foxit-reader": {"wingetId": "Foxit.FoxitReader"},
     "external-app-adobe-reader": {"wingetId": "Adobe.Acrobat.Reader.64-bit"},
@@ -109,20 +109,20 @@ CORR = {
     "external-app-streamlabs-obs": {"wingetId": "Streamlabs.Streamlabs"},
     "external-app-freac": {"wingetId": "enzo1982.freac"},
     "external-app-freefilesync": {
-        "installCmd": "$p=(Invoke-WebRequest 'https://freefilesync.org/download.php' -UseBasicParsing).Links | Where-Object { $_.href -match 'FreeFileSync_[0-9.]+_Windows_Setup\\.exe' } | Select-Object -First 1 -ExpandProperty href; if($p -notmatch '^https?://'){ $p='https://freefilesync.org'+$p }; Invoke-WebRequest $p -OutFile (Join-Path $env:TEMP 'ffs-setup.exe') -UseBasicParsing; Start-Process (Join-Path $env:TEMP 'ffs-setup.exe') -ArgumentList '/S' -Wait",
+        "installCmd": "$p=(Invoke-WebRequest 'https://freefilesync.org/download.php' -UseBasicParsing).Links | Where-Object { $_.href -match 'FreeFileSync_[0-9.]+_Windows_Setup\\.exe' } | Select-Object -First 1 -ExpandProperty href; if($p -notmatch '^https?://'){ $p='https://freefilesync.org'+$p }; Invoke-WebRequest $p -OutFile (Join-Path $env:TEMP 'ffs-setup.exe') -UseBasicParsing; Start-Process (Join-Path $env:TEMP 'ffs-setup.exe') -Verb RunAs -Wait",
         "uninstallCmd": generic_uninstall("FreeFileSync"),
     },
     "external-app-cdburnerxp": {"unavailable": True},
     "external-app-sniffnet": {
-        "installCmd": "$r=Invoke-RestMethod 'https://api.github.com/repos/GyulyVGC/sniffnet/releases/latest' -UseBasicParsing; $a=$r.assets | Where-Object { $_.name -eq 'Sniffnet_Windows_x64.msi' } | Select-Object -First 1; Invoke-WebRequest $a.browser_download_url -OutFile (Join-Path $env:TEMP 'sniffnet.msi') -UseBasicParsing; Start-Process msiexec -ArgumentList '/i',(Join-Path $env:TEMP 'sniffnet.msi'),'/qn','/norestart' -Wait",
+        "installCmd": "$r=Invoke-RestMethod 'https://api.github.com/repos/GyulyVGC/sniffnet/releases/latest' -UseBasicParsing; $a=$r.assets | Where-Object { $_.name -eq 'Sniffnet_Windows_x64.msi' } | Select-Object -First 1; Invoke-WebRequest $a.browser_download_url -OutFile (Join-Path $env:TEMP 'sniffnet.msi') -UseBasicParsing; Start-Process msiexec -ArgumentList '/i',(Join-Path $env:TEMP 'sniffnet.msi'),'/qn','/norestart' -Verb RunAs -Wait",
         "uninstallCmd": generic_uninstall("Sniffnet"),
     },
     "external-app-teleguard": {
-        "installCmd": "Invoke-WebRequest 'https://pub.teleguard.com/teleguard-desktop-latest.exe' -OutFile (Join-Path $env:TEMP 'teleguard-setup.exe') -UseBasicParsing; Start-Process (Join-Path $env:TEMP 'teleguard-setup.exe') -Wait",
+        "installCmd": "Invoke-WebRequest 'https://pub.teleguard.com/teleguard-desktop-latest.exe' -OutFile (Join-Path $env:TEMP 'teleguard-setup.exe') -UseBasicParsing; Start-Process (Join-Path $env:TEMP 'teleguard-setup.exe') -Verb RunAs -Wait",
         "uninstallCmd": generic_uninstall("TeleGuard"),
     },
     "external-app-rustdesk": {
-        "installCmd": "$r=Invoke-RestMethod 'https://api.github.com/repos/rustdesk/rustdesk/releases/latest' -UseBasicParsing; $a=$r.assets | Where-Object { $_.name -match 'rustdesk-.*-x86_64\\.msi$' } | Select-Object -First 1; Invoke-WebRequest $a.browser_download_url -OutFile (Join-Path $env:TEMP 'rustdesk.msi') -UseBasicParsing; Start-Process msiexec -ArgumentList '/i',(Join-Path $env:TEMP 'rustdesk.msi'),'/qn','/norestart' -Wait",
+        "installCmd": "$r=Invoke-RestMethod 'https://api.github.com/repos/rustdesk/rustdesk/releases/latest' -UseBasicParsing; $a=$r.assets | Where-Object { $_.name -match 'rustdesk-.*-x86_64\\.msi$' } | Select-Object -First 1; Invoke-WebRequest $a.browser_download_url -OutFile (Join-Path $env:TEMP 'rustdesk.msi') -UseBasicParsing; Start-Process msiexec -ArgumentList '/i',(Join-Path $env:TEMP 'rustdesk.msi'),'/qn','/norestart' -Verb RunAs -Wait",
         "uninstallCmd": generic_uninstall("RustDesk"),
     },
     # winapps - delisted store apps

@@ -86,3 +86,13 @@ python -I generate_launcher.py
 - **My Melody Ver. 2.0 Cursor Set** โดย [Cursors-4U.com](https://www.cursors-4u.com) — สัญญาอนุญาต CC BY-NC 4.0 (ดู `assets/cursors/LICENSE-MyMelody.txt`) ใช้เพื่อการไม่แสวงหากำไรพร้อมระบุที่มา
 - **Discord Phoenix / Sunbird** — โปรเจกต์ดิสคอร์ดที่เกี่ยวข้อง
 - UI framework: Tailwind CSS, Geist font, Noto Sans Thai, Microsoft Edge WebView2
+
+---
+
+## Validation
+
+- ตรวจสอบ winget ID ทั้งหมด 184 รายการ: 180 ใช้งานได้, 4 รายการแก้ ID เป็นตัวใหม่แล้ว
+- ตรวจสอบ Microsoft Store ID 45 รายการ: 38 ใช้งานได้, 7 รายการถูก Microsoft ถอดออกจาก Store (ทำเครื่องหมาย "ไม่พร้อมใช้งาน")
+- ทดสอบติดตั้ง + ถอนการติดตั้งจริงผ่าน GUI/คำสั่งเดียวกับแอป: 7-Zip, Notepad++, Everything, Rufus, ShareX, VS Code, Feedback Hub (Store), Discord Hydra, AutoHotkey v1, Sniffnet
+- บางตัวติดตั้งแบบมีหน้าต่าง (FreeFileSync, TeleGuard) เพราะผู้พัฒนาไม่มี silent switch
+- แอปที่ต้องใช้สิทธิ์ผู้ดูแล ระบบจะเรียก UAC ให้อัตโนมัติ (winget/msiexec/installer)
