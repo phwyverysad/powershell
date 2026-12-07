@@ -594,6 +594,7 @@ function Start-LauncherApp {{
                                         $safeLine = [System.Web.HttpUtility]::JavaScriptStringEncode($cleanLine)
                                         $isErrStr = if ($isErr) {{ "true" }} else {{ "false" }}
                                         $wv.ExecuteScriptAsync("window.desktopBridge && window.desktopBridge.appendLog('$safeLine', $isErrStr);") | Out-Null
+                                        Update-FromLine $cleanLine
                                     }}
                                 }}
 
@@ -642,6 +643,7 @@ function Start-LauncherApp {{
                                         $safeLine = [System.Web.HttpUtility]::JavaScriptStringEncode($cleanLine)
                                         $isErrStr = if ($isErr) {{ "true" }} else {{ "false" }}
                                         $wv.ExecuteScriptAsync("window.desktopBridge && window.desktopBridge.appendLog('$safeLine', $isErrStr);") | Out-Null
+                                        Update-FromLine $cleanLine
                                     }}
                                 }}
 
@@ -701,6 +703,34 @@ discord_fn = r"""    function Send-DiscordInstalled {
             $json = '[' + (($found | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']'
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))
             $wv.ExecuteScriptAsync("window.setInstalledDiscordBase64 && window.setInstalledDiscordBase64('$b64');") | Out-Null
+        } catch {}
+    }
+
+    function Update-FromLine([string]$line) {
+        try {
+            $p = -1
+            $status = $null
+            if ($line -match 'aria2c:.*?\((\d+)%\).*?ETA (\d+)s') {
+                $p = [int][Math]::Round([int]$Matches[1] * 0.02)
+                $status = 'ETA:' + $Matches[2]
+            } elseif ($line -match 'aria2:.*?\((\d+)%\).*?ETA (\d+)s') {
+                $p = 5 + [int][Math]::Round([int]$Matches[1] * 0.8)
+                $status = 'ETA:' + $Matches[2]
+            } elseif ($line -match 'Downloading aria2c download engine') {
+                $p = 0; $status = 'STAGE:aria2c'
+            } elseif ($line -match 'Downloading the Discord Phoenix client') {
+                $p = 5; $status = 'STAGE:base'
+            } elseif ($line -match 'Discord Phoenix client downloaded') {
+                $p = 85; $status = 'STAGE:setup'
+            } elseif ($line -match 'Restoring the base from ') {
+                $p = 30; $status = 'STAGE:restore'
+            } elseif ($line -match 'Progress (\d+)/(\d+) - remaining ~(\d+)s') {
+                $p = [int][Math]::Round([int]$Matches[1] * 100 / [int]$Matches[2])
+                $status = 'ETA:' + $Matches[3]
+            }
+            if ($p -ge 0 -and $status) {
+                $wv.ExecuteScriptAsync("window.desktopBridge && window.desktopBridge.setProgress($p, '$status');") | Out-Null
+            }
         } catch {}
     }
 

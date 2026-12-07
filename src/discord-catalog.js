@@ -8,6 +8,9 @@ function dpBaseCmd() {
 function dpBatchCmd(verb, slugs) {
   return "$ProgressPreference='SilentlyContinue'; $local=Join-Path $env:LOCALAPPDATA 'phwyverysad\\discord-phoenix\\install.ps1'; $f=Join-Path $env:TEMP 'discord-phoenix-install.ps1'; if (Test-Path $local) { $f=$local } else { Invoke-WebRequest '" + DP_INSTALLER + "' -OutFile $f -UseBasicParsing }; powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -" + verb + " '" + slugs.join(',') + "' -NoGui";
 }
+function dpBaseRemoveCmd() {
+  return "$ProgressPreference='SilentlyContinue'; $d=Join-Path $env:LOCALAPPDATA 'DiscordPhoenix'; $s=Join-Path $env:LOCALAPPDATA 'Sunbird'; Get-Process Discord -ErrorAction SilentlyContinue | Where-Object { $_.Path -like ($d + '\app\*') } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500; foreach($p in @($d,$s)){ for($i=0;$i -lt 8;$i++){ if(-not (Test-Path $p)){ break }; Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 300 } }; Remove-Item (Join-Path $env:TEMP 'windows-x64-setup.exe') -Force -ErrorAction SilentlyContinue; Remove-Item (Join-Path $env:TEMP 'DiscordPhoenixSetup.exe') -Force -ErrorAction SilentlyContinue; Write-Host 'Base files removed'";
+}
 const DISCORD_ITEMS = [
   {
     id: 'discord-phoenix',
