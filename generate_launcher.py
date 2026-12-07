@@ -560,8 +560,6 @@ function Start-LauncherApp {{
                                     $uninstCmd = if ($item.uninstallCmd) {{ $item.uninstallCmd }} elseif ($pkgId) {{ "winget uninstall -e --id $pkgId" }} else {{ "winget uninstall `"$appName`"" }}
                                     $bLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('> [' + $stepNum + '/' + $total + '] Uninstalling: ' + $appName))
                                     $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bLabel'))) -ForegroundColor Yellow"
-                                    $bCmd = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('Command: ' + $uninstCmd))
-                                    $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bCmd'))) -ForegroundColor DarkGray"
                                     $cmdList += $uninstCmd
                                     $cmdList += "if (`$LASTEXITCODE -eq 0 -or `$LASTEXITCODE -eq 2316632107 -or `$LASTEXITCODE -eq -1978335189) {{ Write-Host '[OK] Done' -ForegroundColor Green; `$global:LASTEXITCODE = 0 }}"
                                 }} else {{
@@ -571,13 +569,12 @@ function Start-LauncherApp {{
                                     }}
                                     $bLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('> [' + $stepNum + '/' + $total + '] Installing: ' + $appName))
                                     $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bLabel'))) -ForegroundColor Cyan"
-                                    $bCmd = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('Command: ' + $installCmd))
-                                    $cmdList += "Write-Host ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$bCmd'))) -ForegroundColor DarkGray"
                                     $cmdList += $installCmd
                                     $cmdList += "if (`$LASTEXITCODE -eq 0 -or `$LASTEXITCODE -eq 2316632107 -or `$LASTEXITCODE -eq -1978335189) {{ Write-Host '[OK] Installed / Already up to date' -ForegroundColor Green; `$global:LASTEXITCODE = 0 }}"
                                 }}
                             }}
                             $fullBatchCmd = $cmdList -join "; "
+                            $fullBatchCmd = "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; " + $fullBatchCmd
 
                             $safeMode = [System.Web.HttpUtility]::JavaScriptStringEncode($mode)
                             $wv.ExecuteScriptAsync("window.desktopBridge && window.desktopBridge.setProgress(10, 'Processing batch ($total items)...');") | Out-Null
@@ -630,6 +627,7 @@ function Start-LauncherApp {{
                             $wv.ExecuteScriptAsync("window.desktopBridge && window.desktopBridge.setProgress(15, 'Starting...');") | Out-Null
                             $wv.ExecuteScriptAsync("window.desktopBridge && window.desktopBridge.appendLog('Starting: $safeApp', false);") | Out-Null
 
+                            $cmd = "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; " + $cmd
                             [WinUtil.ProcessRunner]::Start($cmd)
 
                             if ($script:logTimer) {{ $script:logTimer.Stop() }}
