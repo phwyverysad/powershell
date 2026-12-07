@@ -110,9 +110,125 @@ def main():
         b64 = base64.b64encode(data).decode("ascii")
         rules.append(f'  --cur-{key}:url("data:image/png;base64,{b64}") {hx} {hy},{keyword};')
         print(f"{key:8s} {w}x{h} hotspot=({hx},{hy}) png={len(data)}B  {filename}")
+    # build forced app cursor (.cur) at 40px from the default 48px frame
+    dw, dh, ddata = None, None, None
+    icons = riff_icons(open(os.path.join(SRC, WANT[0][1]), "rb").read())
+    dw, dh, dhx, dhy, ddata = parse_cur(icons[0], 48)
+    dw, dh, drows = decode_png(ddata)
+    nw = 40
+    nrows = resize_rgba(dw, dh, drows, nw, nw)
+    write_cur(os.path.join(OUT, "app.cur"), nw, nw, nrows, 0, 0)
+    app_png = png(nw, nw, nrows)
+    open(os.path.join(OUT, "app.png"), "wb").write(app_png)
+    print("app.cur/app.png 40x40")
+
+    app_b64 = base64.b64encode(open(os.path.join(OUT, "app.png"), "rb").read()).decode("ascii")
+    rules.append(f'  --cur-app:url("data:image/png;base64,{app_b64}");')
     css = ":root{\n" + "\n".join(rules) + "\n}\n"
     open(CSS, "w", encoding="utf-8", newline="\n").write(css)
     print("wrote", CSS, len(css), "chars")
+
+
+
+
+def decode_png(data):
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    pos, w, h, ct, bd = 8, 0, 0, 0, 0
+    idat = b""
+    while pos < len(data):
+        ln = struct.unpack(">I", data[pos:pos + 4])[0]
+        tag = data[pos + 4:pos + 8]
+        payload = data[pos + 8:pos + 8 + ln]
+        if tag == b"IHDR":
+            w, h, bd, ct, comp, filt, inter = struct.unpack(">IIBBBBB", payload)
+            if bd != 8 or ct != 6 or inter != 0:
+                raise ValueError(f"unsupported png {bd}/{ct}/{inter}")
+        elif tag == b"IDAT":
+            idat += payload
+        elif tag == b"IEND":
+            break
+        pos += 12 + ln
+    raw = zlib.decompress(idat)
+    stride = w * 4
+    rows = []
+    prev = bytearray(stride)
+    p = 0
+    for y in range(h):
+        f = raw[p]; p += 1
+        line = bytearray(raw[p:p + stride]); p += stride
+        if f == 1:
+            for i in range(4, stride):
+                line[i] = (line[i] + line[i - 4]) & 255
+        elif f == 2:
+            for i in range(stride):
+                line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride):
+                a = line[i - 4] if i >= 4 else 0
+                line[i] = (line[i] + ((a + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - 4] if i >= 4 else 0
+                b = prev[i]
+                c = prev[i - 4] if i >= 4 else 0
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[i] = (line[i] + pr) & 255
+        rows.append(bytes(line))
+        prev = line
+    return w, h, rows
+
+
+def resize_rgba(w, h, rows, nw, nh):
+    src = []
+    for row in rows:
+        r = []
+        for x in range(w):
+            r.append(tuple(row[x * 4:x * 4 + 4]))
+        src.append(r)
+    out = []
+    for y in range(nh):
+        sy = (y + 0.5) * h / nh - 0.5
+        y0 = max(0, min(h - 1, int(sy)))
+        y1 = max(0, min(h - 1, y0 + 1))
+        fy = sy - int(sy) if sy >= 0 else 0
+        row = bytearray()
+        for x in range(nw):
+            sx = (x + 0.5) * w / nw - 0.5
+            x0 = max(0, min(w - 1, int(sx)))
+            x1 = max(0, min(w - 1, x0 + 1))
+            fx = sx - int(sx) if sx >= 0 else 0
+            px = []
+            for c in range(4):
+                a = src[y0][x0][c] * (1 - fx) + src[y0][x1][c] * fx
+                b = src[y1][x0][c] * (1 - fx) + src[y1][x1][c] * fx
+                px.append(int(round(a * (1 - fy) + b * fy)))
+            row += bytes(px)
+        out.append(row)
+    return out
+
+
+def write_cur(path, w, h, rows, hx, hy):
+    xor = bytearray()
+    for y in range(h - 1, -1, -1):
+        row = rows[y]
+        for x in range(w):
+            r, g, b, a = row[x * 4:x * 4 + 4]
+            xor += bytes((b, g, r, a))
+    stride = ((w + 31) // 32) * 4
+    mask = bytearray()
+    for y in range(h - 1, -1, -1):
+        line = bytearray(stride)
+        row = rows[y]
+        for x in range(w):
+            if row[x * 4 + 3] == 0:
+                line[x >> 3] |= 0x80 >> (x & 7)
+        mask += line
+    bih = struct.pack("<IiiHHIIiiII", 40, w, h * 2, 1, 32, 0, len(xor) + len(mask), 0, 0, 0, 0)
+    data = bytes(bih) + bytes(xor) + bytes(mask)
+    entry = struct.pack("<BBBBHHII", w & 255, h & 255, 0, 0, hx, hy, len(data), 22)
+    blob = struct.pack("<HHH", 0, 2, 1) + entry + data
+    open(path, "wb").write(blob)
 
 
 if __name__ == "__main__":

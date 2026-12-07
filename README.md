@@ -1,4 +1,4 @@
-# Lumen — Windows Installer & Customizer
+# Install Discord Phoenix Custom — Windows Installer
 
 โปรแกรม Launcher สำหรับติดตั้งและปรับแต่ง Windows พัฒนาด้วย **HTML5 / Tailwind CSS / Vanilla JS** ไฟล์เดียว และรันเป็น **Desktop GUI ไร้ขอบ ขอบมน พื้นหลังขาว-ชมพูอ่อน** ผ่าน PowerShell + Microsoft Edge WebView2
 
@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\launcher.ps1
 - **Windows catalog** — แอปติดตั้งผ่าน winget, Windows apps, Defender, Tweaks, Network
 - **ค้นหา + เลือกหลายรายการ + Live log** — สตรีม log แบบเรียลไทม์ ไม่ทำให้ UI ค้าง
 - **TH / EN** — สลับภาษาได้จากปุ่มมุมขวาบน
-- **My Melody cursor set** — เคอร์เซอร์ชุด My Melody Ver. 2.0 ทั้งในแอป (default / pointer / text / move / not-allowed)
+- **My Melody cursor set** — เคอร์เซอร์ชุด My Melody Ver. 2.0 ขนาด 40px และ **บังคับใช้เคอร์เซอร์ของแอปเมื่อเมาส์อยู่เหนือหน้าต่างโปรแกรม**
 - **Input hardening** — ปิดการเลือก/ไฮไลต์ข้อความในแอป และบล็อก F12, Ctrl+Shift+I/J/C, Ctrl+U/S/P, คลิกขวา
 
 > หมายเหตุ: Discord variants ใช้ตัวติดตั้งจากโปรเจกต์ [`phwyverysad/discord-phoenix`](https://github.com/phwyverysad/discord-phoenix) และดาวน์โหลดสคริปต์ตอนติดตั้ง
